@@ -23,7 +23,8 @@ jobs:
         run: cd flutter_project    
       # 4. flutter create Web (результат появится в build/web)
       - name: Build Web
-        run: flutter create .
+        #run: flutter create .
+        run: flutter create --org com.mycompany --project-name my_app .
       # 3. Получаем зависимости
       - name: Install dependencies
         run: flutter pub get
