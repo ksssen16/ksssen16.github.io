@@ -44,7 +44,7 @@ jobs:
 
       - name: Build Web
         working-directory: flutter_project
-        run: flutter build web --no-pub --base-href /build/web/ --output "$RUNNER_TEMP/flutter-web"
+        run: flutter build web --no-pub --web-content-hash --base-href /build/web/ --output "$RUNNER_TEMP/flutter-web"
 
       - name: Update the published build/web
         id: publish
@@ -58,7 +58,10 @@ jobs:
           git merge --ff-only origin/main
 
           test -s "$RUNNER_TEMP/flutter-web/index.html"
-          test -s "$RUNNER_TEMP/flutter-web/main.dart.js"
+          shopt -s nullglob
+          entrypoints=("$RUNNER_TEMP"/flutter-web/main.dart.*.js)
+          test "${#entrypoints[@]}" -eq 1
+          test -s "${entrypoints[0]}"
           mkdir -p build/web
           rsync -a --delete --delete-excluded --exclude='.last_build_id' "$RUNNER_TEMP/flutter-web/" build/web/
           git add -f -A -- build/web
