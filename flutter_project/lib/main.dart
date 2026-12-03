@@ -7,7 +7,9 @@ import 'package:firebase_auth/firebase_auth.dart';
 
 // ...
 
-void main() {
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
   runApp(const MyApp());
 }
 
@@ -63,15 +65,33 @@ class MyHomePage extends StatefulWidget {
 class _MyHomePageState extends State<MyHomePage> {
   int _counter = 0;
 
-Future<UserCredential?> signInWithGitHub() async {
-  try {
-    GithubAuthProvider githubProvider = GithubAuthProvider();
-    return await FirebaseAuth.instance.signInWithProvider(githubProvider);
-  } catch (e) {
-    print("Ошибка входа GitHub: $e");
-    return null;
+  bool _isSigningIn = false;
+
+  Future<void> _signInWithGitHub() async {
+    setState(() => _isSigningIn = true);
+
+    try {
+      final auth = FirebaseAuth.instance;
+      final provider = GithubAuthProvider();
+      if (kIsWeb) {
+        await auth.signInWithPopup(provider);
+      } else {
+        await auth.signInWithProvider(provider);
+      }
+
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Вход через GitHub выполнен')),
+      );
+    } on FirebaseAuthException catch (error) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Ошибка входа через GitHub (${error.code})')),
+      );
+    } finally {
+      if (mounted) setState(() => _isSigningIn = false);
+    }
   }
-}
 /*
 Future<UserCredential?> signInWithGoogle() async {
   try {
@@ -93,20 +113,8 @@ Future<UserCredential?> signInWithGoogle() async {
 
 
 
-  void _incrementCounter() async {
-    // ...
-
-    try {
-      await Firebase.initializeApp(
-        options: DefaultFirebaseOptions.currentPlatform,
-      );
-      print("Успешно: Firebase готов к работе!");
-    } catch (e) {
-      print("Ошибка: Не удалось инициализировать Firebase: $e");
-    }
-    setState(() {
-      _counter++;
-    });
+  void _incrementCounter() {
+    setState(() => _counter++);
   }
 
   @override
@@ -126,7 +134,10 @@ Future<UserCredential?> signInWithGoogle() async {
           mainAxisAlignment: MainAxisAlignment.spaceEvenly,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            ElevatedButton(onPressed: signInWithGitHub, child: Text("ЗАХОДИ ЧЕРЕЗ ГИТ!!!!!!!!!!!!!!!")),
+            ElevatedButton(
+              onPressed: _isSigningIn ? null : _signInWithGitHub,
+              child: const Text('ЗАХОДИ ЧЕРЕЗ ГИТ!!!!!!!!!!!!!!!'),
+            ),
             const Text('You have pushed the button this many times:'),
             Text(
               '$_counter',
