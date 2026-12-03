@@ -36,7 +36,7 @@ jobs:
 
       - name: Install dependencies
         working-directory: flutter_project
-        run: flutter pub get --enforce-lockfile
+        run: flutter pub get
 
       - name: Build Web
         working-directory: flutter_project
