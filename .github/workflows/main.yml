@@ -23,6 +23,7 @@ jobs:
         run: cd flutter_project    
       # 4. flutter create Web (результат появится в build/web)
       - name: Build Web
+        working-directory: ./flutter_project # Указываем папку
         #run: flutter create .
         run: flutter create --org com.mycompany --project-name my_app .
       # 3. Получаем зависимости
@@ -31,8 +32,10 @@ jobs:
 
       # 4. Собираем Web (результат появится в build/web)
       - name: Build Web
+        working-directory: ./flutter_project # Указываем папку
         run: flutter build web --base-href "/build/web/"
       - name: Commit and Push build/web
+        working-directory: ./flutter_project # Указываем папку
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
