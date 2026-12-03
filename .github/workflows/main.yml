@@ -18,14 +18,7 @@ jobs:
         with:
           channel: stable
           cache: true
-      # 2.1. заходим в папку
-      - name: folder
-        run: cd flutter_project    
-      # 4. flutter create Web (результат появится в build/web)
-      - name: Build Web
-        working-directory: ./flutter_project # Указываем папку
-        #run: flutter create .
-        run: flutter create --org com.mycompany --project-name my_app .
+ 
       # 3. Получаем зависимости
       - name: Install dependencies
         working-directory: ./flutter_project # Указываем папку
