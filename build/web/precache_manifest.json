@@ -1,0 +1,119 @@
+{
+  "version": 1,
+  "entries": [
+    {
+      "url": "assets/AssetManifest.6c6775c5.bin",
+      "hash": "6c6775c5",
+      "size": 126,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/AssetManifest.bin.a9b1fa82.json",
+      "hash": "a9b1fa82",
+      "size": 170,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/FontManifest.06fe644a.json",
+      "hash": "06fe644a",
+      "size": 226,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/NOTICES.3200ef7d",
+      "hash": "3200ef7d",
+      "size": 1372162,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/fonts/MaterialIcons-Regular.3cae4e09.otf",
+      "hash": "3cae4e09",
+      "size": 1208,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/packages/cupertino_icons/assets/CupertinoIcons.9d8d1c5e.ttf",
+      "hash": "9d8d1c5e",
+      "size": 844,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/shaders/ink_sparkle.2dca5ab9.frag",
+      "hash": "2dca5ab9",
+      "size": 8890,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/shaders/stretch_effect.ab412f07.frag",
+      "hash": "ab412f07",
+      "size": 6737,
+      "urlHashed": true
+    },
+    {
+      "url": "favicon.png",
+      "hash": "7ab2525f",
+      "size": 917,
+      "urlHashed": false
+    },
+    {
+      "url": "flutter.js",
+      "hash": "d2e7708f",
+      "size": 13169,
+      "urlHashed": false
+    },
+    {
+      "url": "flutter_bootstrap.js",
+      "hash": "34eda71e",
+      "size": 14582,
+      "urlHashed": false
+    },
+    {
+      "url": "icons/Icon-192.png",
+      "hash": "3dce9907",
+      "size": 5292,
+      "urlHashed": false
+    },
+    {
+      "url": "icons/Icon-512.png",
+      "hash": "baccb205",
+      "size": 8252,
+      "urlHashed": false
+    },
+    {
+      "url": "icons/Icon-maskable-192.png",
+      "hash": "d2c842e2",
+      "size": 5594,
+      "urlHashed": false
+    },
+    {
+      "url": "icons/Icon-maskable-512.png",
+      "hash": "6aee06cd",
+      "size": 20998,
+      "urlHashed": false
+    },
+    {
+      "url": "index.html",
+      "hash": "dbbdce97",
+      "size": 16644,
+      "urlHashed": false
+    },
+    {
+      "url": "main.dart.7757d70e.js",
+      "hash": "7757d70e",
+      "size": 2079908,
+      "urlHashed": true
+    },
+    {
+      "url": "manifest.json",
+      "hash": "4e751f95",
+      "size": 908,
+      "urlHashed": false
+    },
+    {
+      "url": "version.json",
+      "hash": "4dd8c53b",
+      "size": 92,
+      "urlHashed": false
+    }
+  ]
+}
