@@ -1,50 +1,73 @@
-name: Flutter Build Web and APK
+name: Flutter Build Web
+
 on:
   push:
-    branches: [ "main" ]
+    branches: [main]
+    paths:
+      - 'flutter_project/**'
+      - '!flutter_project/build/**'
+      - '.github/workflows/main.yml'
+  workflow_dispatch:
+
+concurrency:
+  group: flutter-web-${{ github.ref }}
+  cancel-in-progress: false
+
 permissions:
   contents: write
+  pages: write
+
 jobs:
   build:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     steps:
-      # 1. Клонируем код
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
-      # 2. Устанавливаем Flutter (кеш включён для ускорения)
       - name: Set up Flutter
         uses: subosito/flutter-action@v2
         with:
+          flutter-version: '3.50.1'
           channel: stable
           cache: true
- 
-      # 3. Получаем зависимости
+
       - name: Install dependencies
-        working-directory: ./flutter_project # Указываем папку
-        run: flutter pub get
+        working-directory: flutter_project
+        run: flutter pub get --enforce-lockfile
 
-      # 4. Собираем Web (результат появится в build/web)
       - name: Build Web
-        working-directory: ./flutter_project # Указываем папку
-        run: flutter build web --base-href "/build/web/"
-      - name: Commit and Push build/web
-        working-directory: ./flutter_project # Указываем папку
+        working-directory: flutter_project
+        run: flutter build web --no-pub --base-href /build/web/ --output "$RUNNER_TEMP/flutter-web"
+
+      - name: Update the published build/web
+        id: publish
+        shell: bash
         run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add build/web -f
-          git commit -m "Auto-build: update build/web [skip ci]" || echo "No changes to commit"
-          git push 
+          git fetch origin main
+          if ! git diff --quiet HEAD origin/main -- .github/workflows/main.yml flutter_project ':(exclude)flutter_project/build/**'; then
+            echo 'Flutter build inputs changed on main; the newer run will publish them.'
+            exit 0
+          fi
+          git merge --ff-only origin/main
 
-      # 6. Собираем APK (результат появится в build/app/outputs/flutter-apk/)
-      #- name: Build APK
-      #  run: flutter build apk --release
+          test -s "$RUNNER_TEMP/flutter-web/index.html"
+          test -s "$RUNNER_TEMP/flutter-web/main.dart.js"
+          mkdir -p build/web
+          rsync -a --delete --delete-excluded --exclude='.last_build_id' "$RUNNER_TEMP/flutter-web/" build/web/
+          git add -f -A -- build/web
+          if ! git diff --cached --quiet; then
+            git config user.name 'github-actions[bot]'
+            git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+            git commit -m 'Update Flutter web build'
+            git push origin HEAD:main
+          fi
+          echo 'ready=true' >> "$GITHUB_OUTPUT"
 
-      # 7. Сохраняем APK как артефакт
-      #- name: Upload APK Artifact
-      #  uses: actions/upload-artifact@v4
-      #  with:
-      #    name: android-apk
-      #    path: build/app/outputs/flutter-apk/app-release.apk
-      #    retention-days: 7
+      - name: Request GitHub Pages build
+        if: steps.publish.outputs.ready == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api --method POST "repos/$GITHUB_REPOSITORY/pages/builds"
