@@ -1,227 +1,144 @@
 import 'package:flutter/material.dart';
+import 'package:firebase_core/firebase_core.dart';
+
+import 'firebase_options.dart';
+import 'package:google_sign_in/google_sign_in.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+
+// ...
 
 void main() {
-  runApp(const CollegeApp());
+  runApp(const MyApp());
 }
 
-class CollegeApp extends StatelessWidget {
-  const CollegeApp({super.key});
+class MyApp extends StatelessWidget {
+  const MyApp({super.key});
 
+  // This widget is the root of your application.
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'College App',
-      debugShowCheckedModeBanner: false,
+      title: 'Flutter Demo',
       theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF4F46E5)),
-        useMaterial3: true,
+        // This is the theme of your application.
+        //
+        // TRY THIS: Try running your application with "flutter run". You'll see
+        // the application has a purple toolbar. Then, without quitting the app,
+        // try changing the seedColor in the colorScheme below to Colors.green
+        // and then invoke "hot reload" (save your changes or press the "hot
+        // reload" button in a Flutter-supported IDE, or press "r" if you used
+        // the command line to start the app).
+        //
+        // Notice that the counter didn't reset back to zero; the application
+        // state is not lost during the reload. To reset the state, use hot
+        // restart instead.
+        //
+        // This works for code too, not just values: Most code changes can be
+        // tested with just a hot reload.
+        colorScheme: .fromSeed(seedColor: Colors.deepPurple),
       ),
-      home: const StudentsPage(),
+      home: const MyHomePage(title: 'Flutter Demo Home Page'),
     );
   }
 }
 
-/// A student record kept in memory for the demo.
-class Student {
-  Student({
-    required this.name,
-    required this.specialty,
-    required this.graduationYear,
-  });
+class MyHomePage extends StatefulWidget {
+  const MyHomePage({super.key, required this.title});
 
-  final String name;
-  final String specialty;
-  final int graduationYear;
-}
+  // This widget is the home page of your application. It is stateful, meaning
+  // that it has a State object (defined below) that contains fields that affect
+  // how it looks.
 
-class StudentsPage extends StatefulWidget {
-  const StudentsPage({super.key});
+  // This class is the configuration for the state. It holds the values (in this
+  // case the title) provided by the parent (in this case the App widget) and
+  // used by the build method of the State. Fields in a Widget subclass are
+  // always marked "final".
+
+  final String title;
 
   @override
-  State<StudentsPage> createState() => _StudentsPageState();
+  State<MyHomePage> createState() => _MyHomePageState();
 }
 
-class _StudentsPageState extends State<StudentsPage> {
-  final _nameController = TextEditingController();
-  final _specialtyController = TextEditingController();
-  final _yearController = TextEditingController();
+class _MyHomePageState extends State<MyHomePage> {
+  int _counter = 0;
 
-  final List<Student> _students = <Student>[
-    Student(name: 'Alex River', specialty: 'Computer Science', graduationYear: 2028),
-    Student(name: 'Sergey', specialty: 'IT', graduationYear: 2026),
-  ];
-
-  @override
-  void dispose() {
-    _nameController.dispose();
-    _specialtyController.dispose();
-    _yearController.dispose();
-    super.dispose();
+Future<UserCredential?> signInWithGitHub() async {
+  try {
+    GithubAuthProvider githubProvider = GithubAuthProvider();
+    return await FirebaseAuth.instance.signInWithProvider(githubProvider);
+  } catch (e) {
+    print("Ошибка входа GitHub: $e");
+    return null;
   }
+}
+/*
+Future<UserCredential?> signInWithGoogle() async {
+  try {
+    final GoogleSignInAccount? googleUser = await GoogleSignIn().signIn();
+    final GoogleSignInAuthentication? googleAuth = await googleUser?.authentication;
 
-  void _addStudent() {
-    final name = _nameController.text.trim();
-    final specialty = _specialtyController.text.trim();
-    final year = int.tryParse(_yearController.text.trim());
+    if (googleAuth == null) return null;
 
-    if (name.isEmpty || specialty.isEmpty || year == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Заполните все поля, год — числом')),
+    final credential = GoogleAuthProvider.credential(
+      accessToken: googleAuth.accessToken,
+      idToken: googleAuth.idToken,
+    );
+    return await FirebaseAuth.instance.signInWithCredential(credential);
+  } catch (e) {
+    print("Ошибка входа Google: $e");
+    return null;
+  }
+} */
+
+
+
+  void _incrementCounter() async {
+    // ...
+
+    try {
+      await Firebase.initializeApp(
+        options: DefaultFirebaseOptions.currentPlatform,
       );
-      return;
+      print("Успешно: Firebase готов к работе!");
+    } catch (e) {
+      print("Ошибка: Не удалось инициализировать Firebase: $e");
     }
-
     setState(() {
-      _students.add(
-        Student(name: name, specialty: specialty, graduationYear: year),
-      );
+      _counter++;
     });
-
-    _nameController.clear();
-    _specialtyController.clear();
-    _yearController.clear();
-    FocusScope.of(context).unfocus();
-  }
-
-  void _removeStudent(int index) {
-    final removed = _students[index];
-    setState(() => _students.removeAt(index));
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text('Удалён: ${removed.name}')),
-    );
   }
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Студенты колледжа'),
-        backgroundColor: theme.colorScheme.primaryContainer,
-        actions: [
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: Center(
-              child: Chip(
-                label: Text('Всего: ${_students.length}'),
-                visualDensity: VisualDensity.compact,
-              ),
-            ),
-          ),
-        ],
+        // TRY THIS: Try changing the color here to a specific color (to
+        // Colors.amber, perhaps?) and trigger a hot reload to see the AppBar
+        // change color while the other colors stay the same.
+        backgroundColor: Theme.of(context).colorScheme.inversePrimary,
+        // Here we take the value from the MyHomePage object that was created by
+        // the App.build method, and use it to set our appbar title.
+        title: Text(widget.title),
       ),
-      body: ListView(
-        padding: const EdgeInsets.all(16),
-        children: [
-          _InputCard(
-            nameController: _nameController,
-            specialtyController: _specialtyController,
-            yearController: _yearController,
-            onAdd: _addStudent,
-          ),
-          const SizedBox(height: 16),
-          if (_students.isEmpty)
-            Padding(
-              padding: const EdgeInsets.symmetric(vertical: 32),
-              child: Center(
-                child: Text(
-                  'Список пуст',
-                  style: theme.textTheme.bodyLarge?.copyWith(
-                    color: theme.colorScheme.outline,
-                  ),
-                ),
-              ),
-            )
-          else
-            ...List<Widget>.generate(_students.length, (index) {
-              final student = _students[index];
-              return Card(
-                margin: const EdgeInsets.only(bottom: 12),
-                child: ListTile(
-                  leading: CircleAvatar(
-                    child: Text(student.name.substring(0, 1).toUpperCase()),
-                  ),
-                  title: Text(student.name),
-                  subtitle: Text(
-                    '${student.specialty} · выпуск ${student.graduationYear}',
-                  ),
-                  trailing: IconButton(
-                    icon: const Icon(Icons.delete_outline),
-                    tooltip: 'Удалить',
-                    onPressed: () => _removeStudent(index),
-                  ),
-                ),
-              );
-            }),
-        ],
-      ),
-    );
-  }
-}
-
-class _InputCard extends StatelessWidget {
-  const _InputCard({
-    required this.nameController,
-    required this.specialtyController,
-    required this.yearController,
-    required this.onAdd,
-  });
-
-  final TextEditingController nameController;
-  final TextEditingController specialtyController;
-  final TextEditingController yearController;
-  final VoidCallback onAdd;
-
-  @override
-  Widget build(BuildContext context) {
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(16),
+      body: Center(
         child: Column(
+          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
+            ElevatedButton(onPressed: signInWithGitHub, child: Text("ЗАХОДИ ЧЕРЕЗ ГИТ!!!!!!!!!!!!!!!")),
+            const Text('You have pushed the button this many times:'),
             Text(
-              'Добавить студента',
-              style: Theme.of(context).textTheme.titleMedium,
-            ),
-            const SizedBox(height: 12),
-            TextField(
-              controller: nameController,
-              textInputAction: TextInputAction.next,
-              decoration: const InputDecoration(
-                labelText: 'Имя',
-                border: OutlineInputBorder(),
-              ),
-            ),
-            const SizedBox(height: 12),
-            TextField(
-              controller: specialtyController,
-              textInputAction: TextInputAction.next,
-              decoration: const InputDecoration(
-                labelText: 'Специальность',
-                border: OutlineInputBorder(),
-              ),
-            ),
-            const SizedBox(height: 12),
-            TextField(
-              controller: yearController,
-              keyboardType: TextInputType.number,
-              textInputAction: TextInputAction.done,
-              onSubmitted: (_) => onAdd(),
-              decoration: const InputDecoration(
-                labelText: 'Год выпуска',
-                border: OutlineInputBorder(),
-              ),
-            ),
-            const SizedBox(height: 16),
-            FilledButton.icon(
-              onPressed: onAdd,
-              icon: const Icon(Icons.person_add_alt_1),
-              label: const Text('Добавить'),
+              '$_counter',
+              style: Theme.of(context).textTheme.headlineMedium,
             ),
           ],
         ),
+      ),
+      floatingActionButton: FloatingActionButton(
+        onPressed: _incrementCounter,
+        tooltip: 'Increment',
+        child: const Icon(Icons.add),
       ),
     );
   }

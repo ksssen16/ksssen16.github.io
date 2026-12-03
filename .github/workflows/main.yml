@@ -38,6 +38,10 @@ jobs:
         working-directory: flutter_project
         run: flutter pub get
 
+      - name: Run widget tests
+        working-directory: flutter_project
+        run: flutter test --no-pub
+
       - name: Build Web
         working-directory: flutter_project
         run: flutter build web --no-pub --base-href /build/web/ --output "$RUNNER_TEMP/flutter-web"
