@@ -45,7 +45,15 @@ jobs:
       - name: Build Web
         working-directory: flutter_project
         run: flutter build web --no-pub --web-content-hash --base-href /build/web/ --output "$RUNNER_TEMP/flutter-web"
+      - name: Build APK
+        working-directory: flutter_project
+        run: flutter build apk --release
 
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: app-release
+          path: build/app/outputs/flutter-apk/app-release.apk
       - name: Update the published build/web
         id: publish
         shell: bash
