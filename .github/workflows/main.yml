@@ -53,7 +53,8 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: app-release
-          path: build/app/outputs/flutter-apk/app-release.apk
+          path: flutter_project/build/app/outputs/flutter-apk/app-release.apk
+          if-no-files-found: error
       - name: Update the published build/web
         id: publish
         shell: bash
