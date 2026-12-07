@@ -5,13 +5,34 @@ import 'package:firebase_core/firebase_core.dart';
 import 'firebase_options.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-
-// ...
+import 'package:sentry_flutter/sentry_flutter.dart';
 
 Future<void> main() async {
-  WidgetsFlutterBinding.ensureInitialized();
-  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
-  runApp(const MyApp());
+ await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+  await SentryFlutter.init(
+    (options) {
+      options.dsn =
+          'https://4da3c975ea5d409da31c0c4b73890b8e@app.glitchtip.com/30329';
+      // Обязательно отключите для GlitchTip
+      options.enableAutoSessionTracking = false;
+      // Опционально: частота отправки данных о производительности (от 0.0 до 1.0)
+      options.tracesSampleRate = 0.01;
+    },
+    appRunner: () {
+       WidgetsFlutterBinding.ensureInitialized();
+      return runApp(CounterApp());
+    },
+  );
+}
+Future<void> main() async {
+  await SentryFlutter.init((options) {
+    options.dsn =
+        'https://4da3c975ea5d409da31c0c4b73890b8e@app.glitchtip.com/30329';
+    // Обязательно отключите для GlitchTip
+    options.enableAutoSessionTracking = false;
+    // Опционально: частота отправки данных о производительности (от 0.0 до 1.0)
+    options.tracesSampleRate = 0.01;
+  }, appRunner: () => runApp(CounterApp()));
 }
 
 class MyApp extends StatelessWidget {
