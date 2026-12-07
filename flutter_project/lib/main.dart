@@ -20,20 +20,11 @@ Future<void> main() async {
     },
     appRunner: () {
        WidgetsFlutterBinding.ensureInitialized();
-      return runApp(CounterApp());
+      return runApp(MyApp());
     },
   );
 }
-Future<void> main() async {
-  await SentryFlutter.init((options) {
-    options.dsn =
-        'https://4da3c975ea5d409da31c0c4b73890b8e@app.glitchtip.com/30329';
-    // Обязательно отключите для GlitchTip
-    options.enableAutoSessionTracking = false;
-    // Опционально: частота отправки данных о производительности (от 0.0 до 1.0)
-    options.tracesSampleRate = 0.01;
-  }, appRunner: () => runApp(CounterApp()));
-}
+
 
 class MyApp extends StatelessWidget {
   const MyApp({super.key});
